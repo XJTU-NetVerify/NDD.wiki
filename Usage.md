@@ -1,0 +1,125 @@
+# Usage
+
+This repository exposes two main ways to use NDD:
+
+| API | Package | Best for |
+| --- | --- | --- |
+| `JNDD` | `org.ants.jndd` | Performance-oriented code that is comfortable working with integer node IDs |
+| `JavaNDD` | `org.ants.javandd` | Codebases that already use `JavaBDD` and want a factory/object-style API |
+
+## JNDD Quick Start
+
+The low-level API uses integer node IDs.
+
+```java
+import org.ants.jndd.diagram.NDD;
+
+int[] fieldBitWidths = {32, 32, 16, 16, 8};
+
+NDD.initNDD(
+    10_000_000, // nddTableSize
+    1_000_000,  // nddCacheSize
+    10_000_000, // bddTableSize
+    1_000_000   // bddCacheSize
+);
+
+for (int bitWidth : fieldBitWidths) {
+    NDD.declareField(bitWidth);
+}
+NDD.generateFields();
+
+int srcIpHighBit = NDD.getVar(0, 0);
+int dstIpHighBit = NDD.getVar(1, 0);
+int packet = NDD.and(srcIpHighBit, dstIpHighBit);
+double sat = NDD.satCount(packet);
+```
+
+The important ordering rule is:
+
+1. `initNDD(...)`
+2. `declareField(...)` for every field
+3. `generateFields()`
+4. perform logical operations
+
+`generateFields()` is the step that materializes the shared BDD-variable layout used by the optimized branch.
+
+## JNDD Reference-Handling Notes
+
+- `and`, `or`, `not`, `diff`, and `imp` return node IDs that are not permanently protected
+- `andTo` and `orTo` consume the first operand and are often the cheaper update-style form in tight loops
+- variable nodes created by `generateFields()` are pinned in the table and are not reclaimed by GC
+
+The NQueens example in [`application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/NDDSolution.java) shows the intended style for building constraints while explicitly balancing `ref` / `deref`.
+
+## JavaNDD Quick Start
+
+If you are migrating an existing `JavaBDD` codebase, use `NDDFactory`:
+
+```java
+import org.ants.javandd.BDD;
+import org.ants.javandd.BDDFactory;
+import org.ants.javandd.NDDFactory;
+
+int[] fieldBitWidths = {32, 32, 16, 16, 8};
+
+BDDFactory factory = new NDDFactory(1_000_000, 1_000_000);
+((NDDFactory) factory).setVarNum(fieldBitWidths, 10_000_000);
+
+BDD one = factory.one();
+BDD var = factory.ithVar(0);
+BDD result = one.and(var);
+```
+
+Compared with plain `JavaBDD`, the main conceptual change is that NDD wants the field partition up front. Growing variables one bit at a time is supported poorly or not at all for realistic use cases; declare the full domain layout first whenever possible.
+
+See also: [`src/main/java/org/ants/javandd/README.md`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/javandd/README.md)
+
+## Running Repository Examples
+
+### NQueens Metrics Driver
+
+Build first:
+
+```bash
+mvn -DskipTests package
+```
+
+Then run the maintained low-level NDD driver:
+
+```bash
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution 8 9 10 11 12
+```
+
+To exercise the complemented-BDD label mode:
+
+```bash
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --bcdd 10 11 12
+```
+
+The program emits one `NQUEENS_METRICS ...` line per board size, including runtime, created/alive node counts, and solution counts.
+
+### Legacy NQueens Harness
+
+[`application/nqueen/NQueensExp.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/NQueensExp.java) is an older harness that writes a text file under `results`. It is still useful for quick comparisons, but `NDDSolution` is the better starting point if you want machine-readable metrics.
+
+### JavaNDD Example
+
+[`application/nqueen/JavaNDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/JavaNDDSolution.java) shows the factory-style API. It is especially useful if your target codebase already expects `BDD`, `BDDFactory`, and `ithVar(...)`.
+
+## Network-Verification-Oriented Usage
+
+For network workloads, model each semantic packet field as one declared NDD field, for example:
+
+- source IP
+- destination IP
+- source port
+- destination port
+- protocol
+- flags or metadata fields
+
+That field boundary is what allows NDD to reuse BDD structure across compatible domains. More on that workflow, plus the WAN/SRE and Batfish examples in this repository, is documented in [Network Verification Applications](Network-Verification-Applications.md).
+
+## Next Reading
+
+- [Parameters](Parameters.md) for sizing and field-layout guidance
+- [Benchmarks](Benchmarks.md) for how the result pages were generated
