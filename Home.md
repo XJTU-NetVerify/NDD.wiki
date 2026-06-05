@@ -34,14 +34,14 @@ If you are reviewing the optimization work:
 
 ## Repository Pointers
 
-- Front-page overview: [`README.md`](https://github.com/XJTU-NetVerify/NDD/blob/Array/README.md)
-- Source tree: [`src/main/java/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java)
-- JNDD implementation: [`org/ants/jndd`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/org/ants/jndd)
-- JavaNDD facade: [`org/ants/javandd`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/org/ants/javandd)
-- Example applications: [`application/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/application)
-- Benchmark artifacts: [`results/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/results)
+- Front-page overview: [`README.md`](https://github.com/XJTU-NetVerify/NDD/blob/main/README.md)
+- Source tree: [`src/main/java/`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java)
+- JNDD implementation: [`org/ants/jndd`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/org/ants/jndd)
+- JavaNDD facade: [`org/ants/javandd`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/org/ants/javandd)
+- Example applications: [`application/`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/application)
+- Benchmark artifacts: [`results/`](https://github.com/XJTU-NetVerify/NDD/tree/main/results)
 - Dedicated NQueens benchmark repository: <https://github.com/XJTU-NetVerify/nqueensBenchmarkDDs>
-- API docs: [`doc/javadoc/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/doc/javadoc)
+- API docs: [`doc/javadoc/`](https://github.com/XJTU-NetVerify/NDD/tree/main/doc/javadoc)
 
 ## Where The Old README Material Went
 

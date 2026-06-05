@@ -43,13 +43,35 @@ The important ordering rule is:
 
 `generateFields()` is the step that materializes the shared BDD-variable layout used by the optimized branch.
 
+To select a non-default edge-label backend, pass a `LabelMode` to `initNDD`:
+
+```java
+NDD.initNDD(
+    10_000_000,
+    1_000_000,
+    10_000_000,
+    1_000_000,
+    NDD.LabelMode.FINITE_DOMAIN_ZDD
+);
+```
+
+The supported low-level label modes are:
+
+| Mode | Backend | Notes |
+| --- | --- | --- |
+| `BOOLEAN_BDD` | Standard BDD labels | Default |
+| `COMPLEMENTED_BDD` | Complemented-edge BDD labels | Selected by `--bcdd` in the NQueens driver |
+| `FINITE_DOMAIN_ZDD` | Finite-domain ZDD labels | Selected by `--finite-domain-zdd` in the NQueens driver |
+
+Internally, these backends are constructed through a common label-backend factory. NDD operations call the same label API for ref/deref, Boolean or set operations, counting, and GC regardless of which backend is active.
+
 ## JNDD Reference-Handling Notes
 
 - `and`, `or`, `not`, `diff`, and `imp` return node IDs that are not permanently protected
 - `andTo` and `orTo` consume the first operand and are often the cheaper update-style form in tight loops
 - variable nodes created by `generateFields()` are pinned in the table and are not reclaimed by GC
 
-The NQueens example in [`application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/NDDSolution.java) shows the intended style for building constraints while explicitly balancing `ref` / `deref`.
+The NQueens example in [`application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/nqueen/NDDSolution.java) shows the intended style for building constraints while explicitly balancing `ref` / `deref`.
 
 ## JavaNDD Quick Start
 
@@ -72,7 +94,7 @@ BDD result = one.and(var);
 
 Compared with plain `JavaBDD`, the main conceptual change is that NDD wants the field partition up front. Growing variables one bit at a time is supported poorly or not at all for realistic use cases; declare the full domain layout first whenever possible.
 
-See also: [`src/main/java/org/ants/javandd/README.md`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/javandd/README.md)
+See also: [`src/main/java/org/ants/javandd/README.md`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/javandd/README.md)
 
 ## Running Repository Examples
 
@@ -96,15 +118,21 @@ To exercise the complemented-BDD label mode:
 java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --bcdd 10 11 12
 ```
 
+To exercise the finite-domain ZDD label mode:
+
+```bash
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --finite-domain-zdd 10 11 12
+```
+
 The program emits one `NQUEENS_METRICS ...` line per board size, including runtime, created/alive node counts, and solution counts.
 
 ### Legacy NQueens Harness
 
-[`application/nqueen/NQueensExp.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/NQueensExp.java) is an older harness that writes a text file under `results`. It is still useful for quick comparisons, but `NDDSolution` is the better starting point if you want machine-readable metrics.
+[`application/nqueen/NQueensExp.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/nqueen/NQueensExp.java) is an older harness that writes a text file under `results`. It is still useful for quick comparisons, but `NDDSolution` is the better starting point if you want machine-readable metrics.
 
 ### JavaNDD Example
 
-[`application/nqueen/JavaNDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/JavaNDDSolution.java) shows the factory-style API. It is especially useful if your target codebase already expects `BDD`, `BDDFactory`, and `ithVar(...)`.
+[`application/nqueen/JavaNDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/nqueen/JavaNDDSolution.java) shows the factory-style API. It is especially useful if your target codebase already expects `BDD`, `BDDFactory`, and `ithVar(...)`.
 
 ## Network-Verification-Oriented Usage
 

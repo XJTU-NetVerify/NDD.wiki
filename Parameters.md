@@ -10,8 +10,8 @@ This page explains the initialization parameters, field-layout controls, and ben
 | --- | --- | --- |
 | `nddTableSize` | Initial capacity of the NDD node table | Start large enough to avoid repeated growth on your target workload |
 | `nddCacheSize` | Size of the NDD operation caches | Increase when repeated logical subproblems dominate runtime |
-| `bddTableSize` | Capacity of the underlying BDD node table | This matters directly because edge labels are still BDDs |
-| `bddCacheSize` | Cache size for the underlying BDD engine | Raise it when label operations are heavy |
+| `bddTableSize` | Capacity of the underlying label decision-diagram node table | This matters directly because edge labels are stored in the selected backend |
+| `bddCacheSize` | Cache size for the underlying label backend | Raise it when label operations are heavy |
 
 There are also convenience overloads:
 
@@ -22,18 +22,18 @@ There are also convenience overloads:
 
 ### `declareField(bitNum)`
 
-Registers one field width, but does not create any BDD variables yet.
+Registers one field width, but does not create any label-backend variables yet.
 
 ### `generateFields()`
 
 Finalizes the full field layout after all declarations:
 
 - computes the maximum field width across declared fields
-- creates the shared BDD-variable pool
+- creates the shared label-variable pool
 - right-aligns each field against that pool
 - materializes the positive and negative literals used by NDD operations
 
-This right-alignment is the key reuse optimization in the optimized branch. If two packet fields have compatible suffix widths, they can reuse the same underlying BDD variables rather than duplicating the label structure.
+This right-alignment is the key reuse optimization in the optimized branch. If two packet fields have compatible suffix widths, they can reuse the same underlying label variables rather than duplicating the label structure.
 
 ### Modeling Rule
 
@@ -72,6 +72,8 @@ The low-level API currently exposes three label modes:
 
 The NQueens example can be invoked with `--bcdd` or `--finite-domain-zdd` to exercise the non-default modes.
 
+The implementation creates the concrete BDD, BCDD, or ZDD engine through an internal factory and then routes common label operations through the same backend interface. Most NDD logic therefore does not need to know which concrete label engine is active.
+
 ## Example Sizing From This Repository
 
 The example programs are a useful guide for scale, but not a universal tuning rule:
@@ -81,6 +83,16 @@ The example programs are a useful guide for scale, but not a universal tuning ru
 - `application.wan.ndd.verifier.apkeep.utils.Parameters` currently sets `BDD_TABLE_SIZE = 10000000` for the WAN/SRE research path
 
 Use those values as starting points for similar workloads, not as one-size-fits-all defaults.
+
+## JVM Tuning Properties
+
+A few internal thresholds can be overridden with `-D` system properties at JVM start. These are advanced knobs; the defaults are tuned for typical NDD workloads.
+
+| Property | Default | Meaning |
+| --- | --- | --- |
+| `ndd.radixThreshold` | `64` | Per-node frame size (number of collected edges) at or above which `edgeFlush` switches from comparison/insertion sort to an O(n) LSD radix sort when canonicalizing edges. Lower it if your workload has consistently high node fan-out; raise it to keep comparison sorting for larger frames. |
+
+These affect performance only, not results. See [Design Notes](Design-Notes.md) for how edge collection and flushing work.
 
 ## Common Pitfalls
 
@@ -102,7 +114,7 @@ The benchmark and result pages use the following columns:
 | `nodes_created` | Total decision-diagram nodes created during the run |
 | `nodes_alive` | Nodes still alive at the measurement point |
 | `ndd_nodes_*` | Counts attributed to NDD nodes only |
-| `bdd_nodes_*` | Counts attributed to BDD label nodes only |
+| `bdd_nodes_*` | Counts attributed to label-backend nodes only; the field name is kept for compatibility with existing metrics |
 | `MF` | Harness parameter used in the WAN/SRE datasets |
 
 For workload-specific interpretation, see [Benchmarks](Benchmarks.md), [Results: NQueens](Results-NQueens.md), and [Results: SRE](Results-SRE.md).

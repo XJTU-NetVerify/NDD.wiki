@@ -18,7 +18,7 @@ If you want the short version first: the optimized branch keeps the same field-a
 
 ### 1. Structure-of-Arrays Node Storage
 
-The original implementation stored each NDD node as a Java object with a nested edge map. The optimized path in [`NodeTable.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/jndd/nodetable/NodeTable.java) replaces that with parallel arrays for node metadata and edge payloads.
+The original implementation stored each NDD node as a Java object with a nested edge map. The optimized path in [`NodeTable.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/jndd/nodetable/NodeTable.java) replaces that with parallel arrays for node metadata and edge payloads.
 
 Why it helps:
 
@@ -29,9 +29,11 @@ Why it helps:
 
 ### 2. Global Edge-Collection Stack
 
-Logical operations in [`NDD.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/jndd/diagram/NDD.java) no longer allocate a temporary map per recursive frame. Instead, they collect candidate edges into one shared stack and flush that stack into canonical nodes after merging duplicates.
+Logical operations in [`NDD.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/jndd/diagram/NDD.java) no longer allocate a temporary map per recursive frame. Instead, they collect candidate edges into one shared stack and flush that stack into canonical nodes after merging duplicates.
 
 This is what removes a large amount of transient allocation from hot operators such as `and`, `or`, and `not`.
+
+Collection itself is a plain O(1) append: duplicate targets are deduplicated only at flush time, where the frame is sorted (insertion/quicksort for small frames, O(n) radix sort for large ones) and equal targets are merged. This removes the per-collect linear scan the original code paid at every node. See [Design Notes](Design-Notes.md) for the algorithm-level detail.
 
 ### 3. Right-Aligned Shared BDD Variables
 
@@ -46,7 +48,7 @@ After all field widths are known, `generateFields()` right-aligns fields against
 
 ### NQueens
 
-From [`results/nqueens_metrics.csv`](https://github.com/XJTU-NetVerify/NDD/blob/Array/results/nqueens_metrics.csv):
+From [`results/nqueens_metrics.csv`](https://github.com/XJTU-NetVerify/NDD/blob/main/results/nqueens_metrics.csv):
 
 - size 10: `0.732s -> 0.214s`, `316372KB -> 124168KB`
 - size 11: `2.750s -> 0.762s`, `568980KB -> 216364KB`
@@ -56,7 +58,7 @@ The NQueens tables also show that `ndd-reuse` already reduces BDD-node counts sh
 
 ### SRE
 
-From [`results/SRE-results.md`](https://github.com/XJTU-NetVerify/NDD/blob/Array/results/SRE-results.md):
+From [`results/SRE-results.md`](https://github.com/XJTU-NetVerify/NDD/blob/main/results/SRE-results.md):
 
 - `bgp_fattree08`, `MF=3`: `60.829s -> 25.602s`, BDD nodes `38199434 -> 3208829`
 - `bgp_fattree12`, `MF=3`: `636.086s -> 230.906s`
@@ -66,10 +68,10 @@ These WAN/SRE results matter because they are much closer to the packet-header w
 
 ## Files To Review First
 
-- Core JNDD logic: [`src/main/java/org/ants/jndd/diagram/NDD.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/jndd/diagram/NDD.java)
-- Array-backed storage and GC: [`src/main/java/org/ants/jndd/nodetable/NodeTable.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/jndd/nodetable/NodeTable.java)
-- Low-level example usage: [`src/main/java/application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/nqueen/NDDSolution.java)
-- JavaNDD facade: [`src/main/java/org/ants/javandd/NDDFactory.java`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/org/ants/javandd/NDDFactory.java)
+- Core JNDD logic: [`src/main/java/org/ants/jndd/diagram/NDD.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/jndd/diagram/NDD.java)
+- Array-backed storage and GC: [`src/main/java/org/ants/jndd/nodetable/NodeTable.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/jndd/nodetable/NodeTable.java)
+- Low-level example usage: [`src/main/java/application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/nqueen/NDDSolution.java)
+- JavaNDD facade: [`src/main/java/org/ants/javandd/NDDFactory.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/org/ants/javandd/NDDFactory.java)
 
 ## Important Build Caveat
 

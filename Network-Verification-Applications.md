@@ -21,13 +21,13 @@ That is exactly the setting of forwarding, reachability, ACL, and packet-transfo
 
 The repository still contains the original WAN verification experiment code under:
 
-- [`src/main/java/application/wan/bdd/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/application/wan/bdd)
-- [`src/main/java/application/wan/ndd/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/application/wan/ndd)
+- [`src/main/java/application/wan/bdd/`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/application/wan/bdd)
+- [`src/main/java/application/wan/ndd/`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/application/wan/ndd)
 
 Important entry points:
 
-- BDD baseline: [`application.wan.bdd.exp.EvalDataplaneVerifier`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/wan/bdd/exp/EvalDataplaneVerifier.java)
-- NDD path: [`application.wan.ndd.exp.EvalDataplaneVerifierNDDAP`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/wan/ndd/exp/EvalDataplaneVerifierNDDAP.java)
+- BDD baseline: [`application.wan.bdd.exp.EvalDataplaneVerifier`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/wan/bdd/exp/EvalDataplaneVerifier.java)
+- NDD path: [`application.wan.ndd.exp.EvalDataplaneVerifierNDDAP`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/wan/ndd/exp/EvalDataplaneVerifierNDDAP.java)
 
 These drivers are research artifacts rather than polished library examples:
 
@@ -39,7 +39,7 @@ Even so, they are useful as documentation for how NDD was applied to incremental
 
 ### 2. Batfish Integration Sketch
 
-The directory [`src/main/java/application/batfish/`](https://github.com/XJTU-NetVerify/NDD/tree/Array/src/main/java/application/batfish) contains a lightweight integration note plus [`batfish.patch`](https://github.com/XJTU-NetVerify/NDD/blob/Array/src/main/java/application/batfish/batfish.patch).
+The directory [`src/main/java/application/batfish/`](https://github.com/XJTU-NetVerify/NDD/tree/main/src/main/java/application/batfish) contains a lightweight integration note plus [`batfish.patch`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/batfish/batfish.patch).
 
 That patch targets:
 

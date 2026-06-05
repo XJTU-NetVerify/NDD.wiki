@@ -1,6 +1,6 @@
 # Results: SRE
 
-This page preserves the WAN/SRE benchmark summary tracked in [`results/SRE-results.md`](https://github.com/XJTU-NetVerify/NDD/blob/Array/results/SRE-results.md). Timeout per variant: `14400s`.
+This page preserves the WAN/SRE benchmark summary tracked in [`results/SRE-results.md`](https://github.com/XJTU-NetVerify/NDD/blob/main/results/SRE-results.md). Timeout per variant: `14400s`.
 
 These results come from the network-verification research workflow, not from the default Maven build path. Keep that in mind when comparing them with the easy-to-rerun NQueens results.
 
