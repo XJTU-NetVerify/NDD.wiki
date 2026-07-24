@@ -1,6 +1,6 @@
 # Optimization Summary
 
-This page summarizes the changes that distinguish the optimized `NDD-Array` branch from the original `NDD` baseline.
+This page summarizes the changes that distinguish the current `NDD` implementation from the original `NDD-Origin` baseline.
 
 If you want the short version first: the optimized branch keeps the same field-aware semantics, but reduces overhead in two places at once:
 
@@ -54,7 +54,7 @@ From [`results/nqueens_metrics.csv`](https://github.com/XJTU-NetVerify/NDD/blob/
 - size 11: `2.750s -> 0.762s`, `568980KB -> 216364KB`
 - size 12: `14.605s -> 4.101s`, `2226480KB -> 537192KB`
 
-The NQueens tables also show that `ndd-reuse` already reduces BDD-node counts sharply. `ndd-array` then improves further by making the NDD-side representation cheaper.
+The NQueens tables also show that `NDD-Reuse` already reduces BDD-node counts sharply. `NDD` then improves further by making the NDD-side representation cheaper.
 
 ### SRE
 

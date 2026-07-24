@@ -4,26 +4,26 @@ This page preserves the detailed NQueens benchmark table from [`results/nqueens_
 
 For the dedicated NQueens benchmarking repository, including the broader cross-library harness and related implementations, see <https://github.com/XJTU-NetVerify/nqueensBenchmarkDDs>.
 
-NQueens is the easiest benchmark in this repository to understand and rerun, so it is also the clearest place to see what the optimized `NDD-Array` branch changes in practice.
+NQueens is the easiest benchmark in this repository to understand and rerun, so it is also the clearest place to see what the current `NDD` implementation changes in practice.
 
 ## What This Page Shows
 
 - cross-library comparisons across C, Java, and C# implementations
-- the gap between the original `NDD`, `NDD-reuse`, and `NDD-Array` variants
+- the gap between `NDD-Origin`, `NDD-Reuse`, and the current `NDD` implementation
 - not just runtime, but also memory footprint and node counts
 - a snapshot of the NQueens evaluation that complements the standalone benchmark repository
 
 ## Main Takeaways
 
-- `NDD-Array` preserves the same solution counts as the other exact DD implementations.
-- The biggest gains over the original `NDD` baseline show up from size `10` onward.
-- The reduced BDD-node counts of `NDD-reuse` and `NDD-Array` show that the variable-reuse optimization matters even before the array-backed execution changes are considered.
-- The gap between `NDD-reuse` and `NDD-Array` isolates the additional gain from the structure-of-arrays node table and shared edge stack.
+- `NDD` preserves the same solution counts as the other exact DD implementations.
+- The biggest gains over the `NDD-Origin` baseline show up from size `10` onward.
+- The reduced BDD-node counts of `NDD-Reuse` and `NDD` show that the variable-reuse optimization matters even before the array-backed execution changes are considered.
+- The gap between `NDD-Reuse` and `NDD` isolates the additional gain from the structure-of-arrays node table and shared edge stack.
 - The newer backend comparison shows that the NDD edge-label layer can be backed by standard BDD, finite-domain ZDD, or complemented-edge BDD through the same NDD API. On N=12 and N=13, `ndd-zdd` has the lowest time among the NDD label modes in this run.
 
 ## Highlight Table
 
-| Size | NDD time (s) | NDD-Array time (s) | Speedup | NDD RSS (KB) | NDD-Array RSS (KB) | RSS reduction |
+| Size | NDD-Origin time (s) | NDD time (s) | Speedup | NDD-Origin RSS (KB) | NDD RSS (KB) | RSS reduction |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 8 | 0.078 | 0.040 | 1.95x | 71392 | 63376 | 11.2% |
 | 9 | 0.188 | 0.070 | 2.67x | 127104 | 65436 | 48.5% |
@@ -121,54 +121,54 @@ Targets:
 | CUDD | C | 8 | 0.019701 | 1556 | 52385 | 2451 | 0 | 2451 | 92 |
 | JDD | Java | 8 | 0.101363 | 47628 | 53083 | 2451 | 0 | 2451 | 92 |
 | JSylvan | Java | 8 | 0.199862 | 100548 | 54140 | 2451 | 0 | 2451 | 92 |
-| NDD | Java | 8 | 0.077586 | 71392 | 18813 | 2980 | 1274 | 1706 | 92 |
-| NDD-reuse | Java | 8 | 0.075226 | 70052 | 10950 | 1501 | 1274 | 227 | 92 |
-| NDD-Array | Java | 8 | 0.039729 | 63376 | 10797 | 600 | 415 | 185 | 92 |
+| NDD-Origin | Java | 8 | 0.077586 | 71392 | 18813 | 2980 | 1274 | 1706 | 92 |
+| NDD-Reuse | Java | 8 | 0.075226 | 70052 | 10950 | 1501 | 1274 | 227 | 92 |
+| NDD | Java | 8 | 0.039729 | 63376 | 10797 | 600 | 415 | 185 | 92 |
 | DD-BDD | C# | 8 | 0.105951 | 30060 | 52181 | 2458 | 0 | 2458 | 92 |
 | DD-CBDD | C# | 8 | 0.102576 | 29972 | 46171 | 772 | 0 | 772 | 92 |
 | BuDDy | C | 9 | 0.055283 | 916 | 218386 | 9557 | 0 | 9557 | 352 |
 | CUDD | C | 9 | 0.084736 | 18248 | 216602 | 9557 | 0 | 9557 | 352 |
 | JDD | Java | 9 | 0.169698 | 52604 | 217230 | 9557 | 0 | 9557 | 352 |
 | JSylvan | Java | 9 | 0.169024 | 97144 | 219050 | 9557 | 0 | 9557 | 352 |
-| NDD | Java | 9 | 0.188159 | 127104 | 50686 | 4838 | 2360 | 2478 | 352 |
-| NDD-reuse | Java | 9 | 0.178204 | 119348 | 29679 | 2652 | 2360 | 292 | 352 |
-| NDD-Array | Java | 9 | 0.070447 | 65436 | 29451 | 1364 | 1133 | 231 | 352 |
+| NDD-Origin | Java | 9 | 0.188159 | 127104 | 50686 | 4838 | 2360 | 2478 | 352 |
+| NDD-Reuse | Java | 9 | 0.178204 | 119348 | 29679 | 2652 | 2360 | 292 | 352 |
+| NDD | Java | 9 | 0.070447 | 65436 | 29451 | 1364 | 1133 | 231 | 352 |
 | DD-BDD | C# | 9 | 0.251876 | 33960 | 215883 | 9565 | 0 | 9565 | 352 |
 | DD-CBDD | C# | 9 | 0.237059 | 33848 | 185654 | 2795 | 0 | 2795 | 352 |
 | BuDDy | C | 10 | 0.273222 | 12272 | 958740 | 25945 | 0 | 25945 | 724 |
 | CUDD | C | 10 | 0.470678 | 38032 | 954767 | 25945 | 0 | 25945 | 724 |
 | JDD | Java | 10 | 0.401075 | 64156 | 956019 | 25945 | 0 | 25945 | 724 |
 | JSylvan | Java | 10 | 0.221022 | 113608 | 958344 | 25945 | 0 | 25945 | 724 |
-| NDD | Java | 10 | 0.497630 | 193236 | 146705 | 7747 | 4310 | 3437 | 724 |
-| NDD-reuse | Java | 10 | 0.437430 | 184724 | 97924 | 4674 | 4310 | 364 | 724 |
-| NDD-Array | Java | 10 | 0.164244 | 85568 | 97595 | 2905 | 2625 | 280 | 724 |
+| NDD-Origin | Java | 10 | 0.497630 | 193236 | 146705 | 7747 | 4310 | 3437 | 724 |
+| NDD-Reuse | Java | 10 | 0.437430 | 184724 | 97924 | 4674 | 4310 | 364 | 724 |
+| NDD | Java | 10 | 0.164244 | 85568 | 97595 | 2905 | 2625 | 280 | 724 |
 | DD-BDD | C# | 10 | 0.543737 | 64908 | 77081 | 25954 | 0 | 25954 | 724 |
 | DD-CBDD | C# | 10 | 0.433853 | 61044 | 793143 | 6601 | 0 | 6601 | 724 |
 | BuDDy | C | 11 | 3.292847 | 33044 | 4699647 | 94822 | 0 | 94822 | 2680 |
 | CUDD | C | 11 | 3.544228 | 165496 | 4687448 | 94822 | 0 | 94822 | 2680 |
 | JDD | Java | 11 | 2.561767 | 86824 | 4691203 | 94822 | 0 | 94822 | 2680 |
 | JSylvan | Java | 11 | 1.237607 | 210944 | 4693318 | 94822 | 0 | 94822 | 2680 |
-| NDD | Java | 11 | 1.921927 | 587552 | 549703 | 15116 | 10487 | 4629 | 2680 |
-| NDD-reuse | Java | 11 | 1.898573 | 594184 | 399085 | 10932 | 10487 | 445 | 2680 |
-| NDD-Array | Java | 11 | 0.558676 | 165616 | 398650 | 8579 | 8244 | 335 | 2680 |
+| NDD-Origin | Java | 11 | 1.921927 | 587552 | 549703 | 15116 | 10487 | 4629 | 2680 |
+| NDD-Reuse | Java | 11 | 1.898573 | 594184 | 399085 | 10932 | 10487 | 445 | 2680 |
+| NDD | Java | 11 | 0.558676 | 165616 | 398650 | 8579 | 8244 | 335 | 2680 |
 | DD-BDD | C# | 11 | 2.559011 | 282948 | 3808918 | 94832 | 0 | 94832 | 2680 |
 | DD-CBDD | C# | 11 | 1.760857 | 147488 | 1374411 | 22455 | 0 | 22455 | 2680 |
 | BuDDy | C | 12 | 41.097934 | 132060 | 24741296 | 435170 | 0 | 435170 | 14200 |
 | CUDD | C | 12 | 28.662674 | 290152 | 24740519 | 435170 | 0 | 435170 | 14200 |
 | JDD | Java | 12 | 19.010857 | 208500 | 24719128 | 435170 | 0 | 435170 | 14200 |
 | JSylvan | Java | 12 | 4.815930 | 1189512 | 24702052 | 435170 | 0 | 435170 | 14200 |
-| NDD | Java | 12 | 10.228945 | 1830248 | 2481745 | 42799 | 36749 | 6050 | 14200 |
-| NDD-reuse | Java | 12 | 9.958038 | 1887984 | 1860431 | 37282 | 36749 | 533 | 14200 |
-| NDD-Array | Java | 12 | 3.439133 | 483056 | 1859828 | 34230 | 33837 | 393 | 14200 |
+| NDD-Origin | Java | 12 | 10.228945 | 1830248 | 2481745 | 42799 | 36749 | 6050 | 14200 |
+| NDD-Reuse | Java | 12 | 9.958038 | 1887984 | 1860431 | 37282 | 36749 | 533 | 14200 |
+| NDD | Java | 12 | 3.439133 | 483056 | 1859828 | 34230 | 33837 | 393 | 14200 |
 | DD-BDD | C# | 12 | 13.930812 | 1031892 | 12943122 | 435181 | 0 | 435181 | 14200 |
 | DD-CBDD | C# | 12 | 9.730087 | 707192 | 2190375 | 98900 | 0 | 98900 | 14200 |
 | BuDDy | C | 13 | 500.000000 | 559724 | 0 | 0 | 0 | 0 | 0 |
 | CUDD | C | 13 | 194.928463 | 1249180 | 136780708 | 2044394 | 0 | 2044394 | 73712 |
 | JDD | Java | 13 | 148.970034 | 2153312 | 136725331 | 2044394 | 0 | 2044394 | 73712 |
 | JSylvan | Java | 13 | 42.856795 | 1426140 | 136752306 | 2044394 | 0 | 2044394 | 73712 |
-| NDD | Java | 13 | 66.710407 | 6828624 | 12178662 | 157061 | 149303 | 7758 | 73712 |
-| NDD-reuse | Java | 13 | 61.887740 | 6756196 | 9378951 | 149933 | 149303 | 630 | 73712 |
-| NDD-Array | Java | 13 | 23.661821 | 2492744 | 9378160 | 146060 | 145603 | 457 | 73712 |
+| NDD-Origin | Java | 13 | 66.710407 | 6828624 | 12178662 | 157061 | 149303 | 7758 | 73712 |
+| NDD-Reuse | Java | 13 | 61.887740 | 6756196 | 9378951 | 149933 | 149303 | 630 | 73712 |
+| NDD | Java | 13 | 23.661821 | 2492744 | 9378160 | 146060 | 145603 | 457 | 73712 |
 | DD-BDD | C# | 13 | 81.584208 | 8151360 | 101810366 | 2044406 | 0 | 2044406 | 73712 |
 | DD-CBDD | C# | 13 | 55.487488 | 2475704 | 24376279 | 445755 | 0 | 445755 | 73712 |
 

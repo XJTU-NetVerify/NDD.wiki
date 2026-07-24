@@ -4,7 +4,7 @@ This wiki holds the long-form documentation for the `NDD` repository.
 
 `NDD` is a field-aware decision diagram for packet-processing and network-verification workloads. Instead of branching on one bit at a time like a classical BDD, an NDD node represents a whole field such as destination IP, source port, protocol, or TCP flags. That field-oriented structure is what makes NDD a good fit for forwarding and reachability analysis.
 
-This repository also includes the optimized array-backed implementation that the benchmark pages refer to as `NDD-Array`. Historical branch notes may also describe the same optimization line as the SoA implementation; this wiki uses `NDD-Array` consistently because that is the name used in the result tables.
+This repository also includes the current optimized NDD implementation, which uses an array-backed node table. Historical branch notes may describe the same optimization line as the SoA implementation; this wiki calls the current implementation `NDD` and the original baseline `NDD-Origin`.
 
 ## What You Will Find Here
 
@@ -54,7 +54,7 @@ The repository `README.md` is intentionally short. Material that used to live th
 
 ## Key Result Snapshot
 
-- On the Java NQueens workload, `NDD-Array` is about `3.4x` to `3.6x` faster than the original `NDD` baseline at sizes `10` to `12`, while also using much less memory.
+- On the Java NQueens workload, `NDD` is about `3.4x` to `3.6x` faster than the `NDD-Origin` baseline at sizes `10` to `12`, while also using much less memory.
 - On the WAN/SRE benchmark set, the optimized branch cuts both runtime and BDD-node count sharply on medium and large fattree cases, for example `bgp_fattree12`, `MF=3`: `636.086s -> 230.906s`.
 
 Use the sidebar or the links above for the full details.

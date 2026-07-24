@@ -36,11 +36,11 @@ The benchmark tables use the following names:
 | Variant | Meaning |
 | --- | --- |
 | `bdd` / `JDD` / other library names | Plain BDD baselines or third-party DD libraries |
-| `ndd` | Original NDD baseline |
-| `ndd-reuse` | NDD with shared-BDD-variable reuse enabled |
-| `ndd-array` | Optimized array-backed implementation documented in this wiki |
+| `NDD-Origin` | Original NDD baseline |
+| `NDD-Reuse` | NDD with shared-BDD-variable reuse enabled |
+| `NDD` | Current optimized array-backed implementation documented in this wiki |
 
-The most important comparison in this repository is usually `ndd` versus `ndd-array`, because that captures the combined benefit of reuse plus the structure-of-arrays execution model.
+The most important comparison in this repository is usually `NDD-Origin` versus `NDD`, because that captures the combined benefit of reuse plus the structure-of-arrays execution model.
 
 ## How To Read The Results
 
@@ -82,7 +82,7 @@ Typical WAN/SRE metrics:
 
 ### NQueens Highlights
 
-| Size | NDD time (s) | NDD-Array time (s) | Speedup | NDD max RSS (KB) | NDD-Array max RSS (KB) |
+| Size | NDD-Origin time (s) | NDD time (s) | Speedup | NDD-Origin max RSS (KB) | NDD max RSS (KB) |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 8 | 0.092 | 0.053 | 1.74x | 129764 | 44032 |
 | 9 | 0.238 | 0.092 | 2.58x | 254136 | 78768 |
@@ -92,7 +92,7 @@ Typical WAN/SRE metrics:
 
 ### WAN / SRE Highlights
 
-| Dataset | Metric | NDD | NDD-Array | Improvement |
+| Dataset | Metric | NDD-Origin | NDD | Improvement |
 | --- | --- | ---: | ---: | ---: |
 | `bgp_fattree08`, `MF=3` | total time (s) | 60.829 | 25.602 | 2.38x faster |
 | `bgp_fattree08`, `MF=3` | peak RSS (MB) | 4220.4 | 2046.0 | 51.5% lower |

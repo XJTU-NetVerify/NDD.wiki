@@ -24,7 +24,7 @@ That means:
 - edge payloads are stored in shared arrays
 - canonical nodes reference edge blocks by index rather than owning separate edge containers
 
-This is the main memory-layout change behind the name `NDD-Array`.
+This is the main memory-layout change behind the current `NDD` implementation.
 
 ## 2. Global Edge Collection
 
@@ -92,8 +92,8 @@ That compatibility layer is especially relevant for the Batfish-style integratio
 
 When reading the result pages:
 
-- `ndd` is the baseline implementation
-- `ndd-reuse` isolates the effect of shared-BDD-variable reuse
-- `ndd-array` adds the array-backed node table and stack-based edge collection
+- `NDD-Origin` is the baseline implementation
+- `NDD-Reuse` isolates the effect of shared-BDD-variable reuse
+- `NDD` adds the array-backed node table and stack-based edge collection
 
 That split is useful because it shows which gains come from better symbolic structure and which come from the new runtime representation.
