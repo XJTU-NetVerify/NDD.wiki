@@ -10,6 +10,7 @@ This repository also includes the current optimized NDD implementation, which us
 
 - library setup and build instructions
 - how to use the low-level `JNDD` API and the `JavaNDD` compatibility layer
+- field-level manipulation APIs: restriction, enumeration, quantification, and substitution
 - parameter and field-modeling guidance
 - detailed benchmark methodology and full result tables
 - how NDD is used in network-verification experiments and Batfish-style integrations
@@ -21,9 +22,10 @@ If you are new to the project:
 
 1. [Installation](Installation.md)
 2. [Usage](Usage.md)
-3. [Parameters](Parameters.md)
-4. [Network Verification Applications](Network-Verification-Applications.md)
-5. [Benchmarks](Benchmarks.md)
+3. [Manipulation APIs](Manipulation-APIs.md)
+4. [Parameters](Parameters.md)
+5. [Network Verification Applications](Network-Verification-Applications.md)
+6. [Benchmarks](Benchmarks.md)
 
 If you are reviewing the optimization work:
 

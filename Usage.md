@@ -73,6 +73,8 @@ Internally, these backends are constructed through a common label-backend factor
 
 The NQueens example in [`application/nqueen/NDDSolution.java`](https://github.com/XJTU-NetVerify/NDD/blob/main/src/main/java/application/nqueen/NDDSolution.java) shows the intended style for building constraints while explicitly balancing `ref` / `deref`.
 
+For field-level cofactors, satisfying-assignment enumeration, quantification, substitution, and the generic Boolean-operation API, see [Manipulation APIs](Manipulation-APIs.md).
+
 ## JavaNDD Quick Start
 
 If you are migrating an existing `JavaBDD` codebase, use `NDDFactory`:
@@ -150,4 +152,5 @@ That field boundary is what allows NDD to reuse BDD structure across compatible 
 ## Next Reading
 
 - [Parameters](Parameters.md) for sizing and field-layout guidance
+- [Manipulation APIs](Manipulation-APIs.md) for field-level construction and queries
 - [Benchmarks](Benchmarks.md) for how the result pages were generated

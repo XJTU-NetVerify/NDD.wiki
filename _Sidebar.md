@@ -1,6 +1,7 @@
 - [Home](Home.md)
 - [Installation](Installation.md)
 - [Usage](Usage.md)
+- [Manipulation APIs](Manipulation-APIs.md)
 - [Parameters](Parameters.md)
 - [Network Verification Applications](Network-Verification-Applications.md)
 - [Benchmarks](Benchmarks.md)
