@@ -115,20 +115,21 @@ Universal quantification can be expressed using the usual dual: `not(exist(not(r
 
 ## Field Substitution and Replacement
 
-`substitute(root, sourceField, targetField)` returns the function formed by replacing every occurrence of `sourceField` with `targetField`. The two fields must have identical widths (or identical finite-domain sizes).
+`substitute(root, sourceField, targetField)` returns the function formed by replacing every occurrence of `sourceField` with `targetField`. The two fields must have identical widths (or identical finite-domain sizes) and use the same label backend.
 
 ```java
 // Turns a predicate over src into the corresponding predicate over dst.
 int destinationPredicate = NDD.substitute(sourcePredicate, src, dst);
-
-// Equivalent alias when the intent is a rename.
-int renamed = NDD.replaceField(sourcePredicate, src, dst);
 ```
 
 The implementation constructs equality between the fields, conjoins it with the input, and existentially quantifies the source field. This preserves correct semantics even when the target field already occurs in `root`.
 
 ## Backend Notes
 
-`apply`, `simplify`, `exist`, `anySat`, `allSat`, and `substitute` work with every supported label mode. `restrict` accepts binary bit vectors only for `BOOLEAN_BDD` and `COMPLEMENTED_BDD`; in `FINITE_DOMAIN_ZDD` it uses a domain-value index.
+`apply`, `simplify`, `exist`, `anySat`, and `allSat` work across diagrams whose fields use any
+mixture of supported label modes. `substitute` supports fields using the same backend and rejects
+cross-backend replacement. `restrict` dispatches by the selected field: it accepts binary bit
+vectors for `BOOLEAN_BDD` and `COMPLEMENTED_BDD`, while `FINITE_DOMAIN_ZDD` uses a domain-value
+index.
 
 For basic setup and encoding helpers, return to [Usage](Usage.md). For sizing and field-layout guidance, see [Parameters](Parameters.md).

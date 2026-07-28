@@ -51,10 +51,14 @@ The point of this design is to keep the hot collect path allocation-free, then d
 Why:
 
 - the implementation needs to know every field width before laying out shared BDD variables
-- that global view is what makes right-aligned reuse possible
+- that global view is what makes right-aligned reuse possible within each label backend
 - it also keeps the field model explicit for packet-processing applications
 
-This is why the library expects users to commit to a field partition early.
+For mixed diagrams, fields are grouped by `LabelMode`. Each group computes its own maximum width
+and creates one shared right-aligned variable layout, so BDD, BCDD, and finite-domain ZDD fields do
+not allocate duplicate engines or lose reuse among fields of the same type.
+
+This is why the library expects users to commit to a field partition and its label modes early.
 
 ## 4. Safe-Point Recycling
 
@@ -74,7 +78,32 @@ The low-level implementation supports multiple edge-label engines behind one int
 - complemented-edge BDD labels
 - finite-domain ZDD labels
 
-`NDD.initNDD(..., LabelMode mode)` selects the backend through a factory. Once initialized, common label operations such as `ref`, `deref`, `and`, `or`, `diff`, `not`, `satCount`, node counting, and GC go through the same backend API. This keeps the NDD operation code backend-agnostic while still allowing backend-specific graph traversal and rendering where concrete node access is required.
+`declareField(width, mode)` selects a backend per field. The overload without a mode uses the
+initialization default. A small backend registry creates at most one engine for each active
+`LabelMode`; unused modes allocate no engine.
+
+An edge does not store a backend tag. Its parent NDD node already stores a field index, and that
+field determines the backend used to interpret, reference, combine, count, or release the edge
+label. Labels are combined only when recursive operations reach the same field, so handles from
+different engines never participate in the same label operation even if their integer values
+coincide.
+
+Common label operations such as `ref`, `deref`, `and`, `or`, `diff`, `not`, `matches`, `satCount`,
+node counting, and GC go through the same backend API. The edge collector carries the owning field
+when it may release a label; `NodeTable.mk` and NDD GC similarly derive the backend from the node's
+field. This avoids adding a backend array to the node or edge table.
+
+Homogeneous diagrams retain a direct `labelBackend` fast path. Only diagrams that actually mix
+modes perform a field-to-backend lookup. Per-engine node creation counters are used for statistics
+because the legacy JDD counter is process-global and cannot distinguish simultaneous BDD and ZDD
+engines.
+
+The current mixed-mode boundaries are deliberate:
+
+- `substitute` requires source and target fields to use the same backend and width
+- `encodePrefix` supports binary BDD/BCDD fields, not finite-domain ZDD fields
+- raw-label `refLabel` / `derefLabel` calls require a field in mixed mode
+- `toBDD` and `toNDD` remain homogeneous standard-BDD conversion helpers
 
 ## 6. API Shape
 

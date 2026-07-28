@@ -41,7 +41,22 @@ The important ordering rule is:
 3. `generateFields()`
 4. perform logical operations
 
-`generateFields()` is the step that materializes the shared BDD-variable layout used by the optimized branch.
+`generateFields()` materializes the shared, right-aligned variable layout. Fields using the same
+label mode share one backend engine and one variable layout.
+
+Backends may be selected per field. The overload without a mode uses the initialization default,
+which is `BOOLEAN_BDD` for the normal `initNDD(...)` overload:
+
+```java
+int src = NDD.declareField(32); // default BOOLEAN_BDD
+int dst = NDD.declareField(32, NDD.LabelMode.COMPLEMENTED_BDD);
+int protocol = NDD.declareField(256, NDD.LabelMode.FINITE_DOMAIN_ZDD);
+NDD.generateFields();
+```
+
+For BDD and complemented-BDD fields, the declaration width is a binary bit width. For finite-domain
+ZDD fields it is the number of domain values. Operations dispatch edge-label work through the
+backend belonging to the node's field; labels from different fields/backends are never combined.
 
 To select a non-default edge-label backend, pass a `LabelMode` to `initNDD`:
 
@@ -63,7 +78,18 @@ The supported low-level label modes are:
 | `COMPLEMENTED_BDD` | Complemented-edge BDD labels | Selected by `--bcdd` in the NQueens driver |
 | `FINITE_DOMAIN_ZDD` | Finite-domain ZDD labels | Selected by `--finite-domain-zdd` in the NQueens driver |
 
-Internally, these backends are constructed through a common label-backend factory. NDD operations call the same label API for ref/deref, Boolean or set operations, counting, and GC regardless of which backend is active.
+Internally, each label mode used by at least one field is constructed once through a common
+label-backend factory. NDD operations call the same label API for ref/deref, Boolean or set
+operations, counting, and GC. Homogeneous diagrams retain a single-backend fast path.
+
+The legacy `initNDD(..., mode)` overload remains supported: it selects the default used by
+`declareField(width)`. Explicit per-field modes may still be mixed with that default.
+
+In mixed mode, use `getFieldLabelMode(field)` to inspect a field and the field-aware
+`refLabel(field, label)` / `derefLabel(field, label)` overloads for raw edge-label handles. The
+legacy overloads without a field remain available for homogeneous diagrams and reject ambiguous
+mixed-mode use. Aggregate label statistics are available through `getLabelNodeCount()` and
+`getLabelTotalCreated()`; overloads accepting a `LabelMode` return per-engine values.
 
 ## JNDD Reference-Handling Notes
 
