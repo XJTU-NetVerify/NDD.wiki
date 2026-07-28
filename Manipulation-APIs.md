@@ -45,7 +45,22 @@ int different = NDD.apply(NDD.BinaryOperation.XOR, sourceHighBit, destinationHig
 int implication = NDD.apply(NDD.BinaryOperation.IMP, sourceHighBit, destinationHighBit);
 ```
 
-`simplify(function, careSet)` is deliberately conservative: it returns `function AND careSet`. It therefore agrees with `function` on every cared-for assignment and is FALSE elsewhere. NDD's canonical representation already removes structurally redundant nodes; this API does not claim to compute a minimum-size don't-care cover.
+`simplify(function, careSet)` computes a generalized cofactor. It guarantees:
+
+```text
+simplify(function, careSet) AND careSet
+    == function AND careSet
+```
+
+Values outside `careSet` are don't-cares. The recursive algorithm uses them to remove fields and merge equal subgraphs:
+
+- if the care set is FALSE, the result is FALSE
+- if the care set is TRUE or the function is terminal, the function is returned unchanged
+- when the care set alone tests an earlier field, that field is removed if every cared-for branch simplifies to the same target
+- when both operands test the same field, their edge-label predicates/value sets are intersected and only care-covered regions are retained
+- if every care-covered region requires the same target, the field node is eliminated
+
+This is the NDD counterpart of BDD restrict-style simplification. It is implemented for every label backend: Boolean BDD and complemented BDD use Boolean edge predicates, while finite-domain ZDD uses field-universe-relative set intersection and difference.
 
 ## Restriction (Cofactor)
 
