@@ -55,7 +55,7 @@ Why:
 - it also keeps the field model explicit for packet-processing applications
 
 For mixed diagrams, fields are grouped by `LabelMode`. Each group computes its own maximum width
-and creates one shared right-aligned variable layout, so BDD, BCDD, and finite-domain ZDD fields do
+and creates one shared right-aligned variable layout, so BDD, BCDD, and set-family ZDD fields do
 not allocate duplicate engines or lose reuse among fields of the same type.
 
 This is why the library expects users to commit to a field partition and its label modes early.
@@ -76,7 +76,7 @@ The low-level implementation supports multiple edge-label engines behind one int
 
 - standard BDD labels
 - complemented-edge BDD labels
-- finite-domain ZDD labels
+- set-family ZDD labels
 
 `declareField(width, mode)` selects a backend per field. The overload without a mode uses the
 initialization default. A small backend registry creates at most one engine for each active
@@ -93,15 +93,52 @@ node counting, and GC go through the same backend API. The edge collector carrie
 when it may release a label; `NodeTable.mk` and NDD GC similarly derive the backend from the node's
 field. This avoids adding a backend array to the node or edge table.
 
-Homogeneous diagrams retain a direct `labelBackend` fast path. Only diagrams that actually mix
-modes perform a field-to-backend lookup. Per-engine node creation counters are used for statistics
+Set-family ZDD counting uses an engine-level primitive `DoubleCache`, and the enclosing NDD count
+separately memoizes macro-node states. The cache is cleared with the other ZDD caches after
+node-table GC, so cached handles cannot outlive recycled nodes. This avoids both exponential
+revisits in JDD's original `ZDD.count()` and per-call boxed maps.
+
+Homogeneous diagrams retain a direct `labelBackend` fast path. Diagrams that actually mix modes use
+materialized field-to-backend and field-to-mode arrays rather than list/interface lookup in hot
+loops. Per-engine node creation counters are used for statistics
 because the legacy JDD counter is process-global and cannot distinguish simultaneous BDD and ZDD
 engines.
+
+NDD difference is an ordered, memoized macro operation. It applies native backend `diff` to edge
+residuals directly; `or`, `not`, and `diff` do not synthesize a full label complement followed by
+intersection. This matters especially for sparse ZDD families, where a temporary universe-relative
+complement can be much larger than the desired residual. ZDD also caches the frequent
+`intersect(1, x)` empty-set-membership query.
+
+Each label mode can be assigned an independent initial node-table/cache capacity with
+`configureBackendCapacity(mode, tableSize, cacheSize)` after `initNDD` and before the first field of
+that mode is declared. The default remains the common sizes passed to `initNDD`; independent sizing
+is an optional, workload-measurement-based optimization for mixed deployments.
+
+The complemented-BDD backend uses integer handles whose low bit is the complement attribute.
+Internal nodes are stored in primitive structure-of-arrays tables; the high child is normalized to
+a regular handle, so a function and its complement share the same regular node and `not` only flips
+one bit. Primitive unique/apply/count/minimum-path caches avoid boxed keys. External label
+references and permanently protected variable roots drive mark/sweep collection; GC rebuilds the
+unique table and invalidates all handle caches. `andTo` and `orTo` follow the JDD ownership contract:
+they reference the result and consume the owned left operand.
+
+All three backends describe the same logical field domain. A width-`w` field denotes `2^w`
+Boolean bit vectors. BDD and BCDD encode a set of assignments as a Boolean characteristic
+function. ZDD encodes it as a family of subsets: a subset contains exactly the bit variables that
+are true in that assignment.
+
+This distinction requires an explicit universe for each ZDD field. ZDD terminal `1` is the family
+containing only the empty set, not the family of all assignments. During `generateFields()`, NDD
+therefore builds and retains the powerset of the field's right-aligned bit variables. Positive and
+negative literal labels select, respectively, the members containing or omitting one variable;
+intersection, union, and difference then implement Boolean AND, OR, and complement relative to
+that field universe. The removed finite-domain ZDD backend instead treated a width as a one-of-`w`
+domain and is no longer part of the API.
 
 The current mixed-mode boundaries are deliberate:
 
 - `substitute` requires source and target fields to use the same backend and width
-- `encodePrefix` supports binary BDD/BCDD fields, not finite-domain ZDD fields
 - raw-label `refLabel` / `derefLabel` calls require a field in mixed mode
 - `toBDD` and `toNDD` remain homogeneous standard-BDD conversion helpers
 

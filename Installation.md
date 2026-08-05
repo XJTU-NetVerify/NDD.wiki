@@ -29,7 +29,6 @@ Excluded from the default compile:
 
 - `org.ants.jndd.diagram.AtomizedNDD`
 - `org.ants.jndd.nodetable.AtomizedNodeTable`
-- `application.nqueen.FiniteDomainZddNDDSolution`
 - `application.wan.bdd.*`
 - `application.wan.ndd.*`
 

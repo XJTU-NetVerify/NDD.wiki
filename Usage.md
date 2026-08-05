@@ -45,18 +45,20 @@ The important ordering rule is:
 label mode share one backend engine and one variable layout.
 
 Backends may be selected per field. The overload without a mode uses the initialization default,
-which is `BOOLEAN_BDD` for the normal `initNDD(...)` overload:
+which is `BDD` for the normal `initNDD(...)` overload:
 
 ```java
-int src = NDD.declareField(32); // default BOOLEAN_BDD
+int src = NDD.declareField(32); // default BDD
 int dst = NDD.declareField(32, NDD.LabelMode.COMPLEMENTED_BDD);
-int protocol = NDD.declareField(256, NDD.LabelMode.FINITE_DOMAIN_ZDD);
+int protocol = NDD.declareField(8, NDD.LabelMode.ZDD);
 NDD.generateFields();
 ```
 
-For BDD and complemented-BDD fields, the declaration width is a binary bit width. For finite-domain
-ZDD fields it is the number of domain values. Operations dispatch edge-label work through the
-backend belonging to the node's field; labels from different fields/backends are never combined.
+The declaration width is a binary bit width for every backend. A width-`w` field always denotes
+the same `2^w` MSB-first bit vectors. In the ZDD backend, a concrete assignment is represented by
+the set of bit variables whose values are one; the edge label is a family of such sets. Operations
+dispatch edge-label work through the backend belonging to the node's field; labels from different
+fields/backends are never combined.
 
 To select a non-default edge-label backend, pass a `LabelMode` to `initNDD`:
 
@@ -66,7 +68,7 @@ NDD.initNDD(
     1_000_000,
     10_000_000,
     1_000_000,
-    NDD.LabelMode.FINITE_DOMAIN_ZDD
+    NDD.LabelMode.ZDD
 );
 ```
 
@@ -74,9 +76,9 @@ The supported low-level label modes are:
 
 | Mode | Backend | Notes |
 | --- | --- | --- |
-| `BOOLEAN_BDD` | Standard BDD labels | Default |
+| `BDD` | Standard BDD labels | Default |
 | `COMPLEMENTED_BDD` | Complemented-edge BDD labels | Selected by `--bcdd` in the NQueens driver |
-| `FINITE_DOMAIN_ZDD` | Finite-domain ZDD labels | Selected by `--finite-domain-zdd` in the NQueens driver |
+| `ZDD` | Set-family ZDD labels over Boolean bit vectors | Selected by `--zdd` in the NQueens driver |
 
 Internally, each label mode used by at least one field is constructed once through a common
 label-backend factory. NDD operations call the same label API for ref/deref, Boolean or set
@@ -146,10 +148,10 @@ To exercise the complemented-BDD label mode:
 java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --bcdd 10 11 12
 ```
 
-To exercise the finite-domain ZDD label mode:
+To exercise the set-family ZDD label mode:
 
 ```bash
-java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --finite-domain-zdd 10 11 12
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSolution --zdd 10 11 12
 ```
 
 The program emits one `NQUEENS_METRICS ...` line per board size, including runtime, created/alive node counts, and solution counts.

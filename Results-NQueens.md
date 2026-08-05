@@ -1,5 +1,10 @@
 # Results: NQueens
 
+> The `ndd-zdd` rows on this page are archived results from the removed finite-domain ZDD backend.
+> That backend used a one-of-`w` domain and is not the current set-family `ZDD` implementation,
+> whose width-`w` domain contains `2^w` Boolean bit vectors. New backend comparisons must rerun the
+> benchmark; the legacy rows below are retained only as experiment history.
+
 This page preserves the detailed NQueens benchmark table from [`results/nqueens_metrics.csv`](https://github.com/XJTU-NetVerify/NDD/blob/main/results/nqueens_metrics.csv).
 
 For the dedicated NQueens benchmarking repository, including the broader cross-library harness and related implementations, see <https://github.com/XJTU-NetVerify/nqueensBenchmarkDDs>.
@@ -19,7 +24,8 @@ NQueens is the easiest benchmark in this repository to understand and rerun, so 
 - The biggest gains over the `NDD-Origin` baseline show up from size `10` onward.
 - The reduced BDD-node counts of `NDD-Reuse` and `NDD` show that the variable-reuse optimization matters even before the array-backed execution changes are considered.
 - The gap between `NDD-Reuse` and `NDD` isolates the additional gain from the structure-of-arrays node table and shared edge stack.
-- The newer backend comparison shows that the NDD edge-label layer can be backed by standard BDD, finite-domain ZDD, or complemented-edge BDD through the same NDD API. On N=12 and N=13, `ndd-zdd` has the lowest time among the NDD label modes in this run.
+- The archived backend comparison exercised an older finite-domain ZDD experiment. Its relative
+  timings do not characterize the current `ZDD` backend.
 
 ## Highlight Table
 
@@ -42,7 +48,7 @@ Targets:
 - `zdd`: plain ZDD baseline
 - `bcdd`: plain complemented-edge BDD baseline
 - `ndd`: NDD with standard BDD edge labels
-- `ndd-zdd`: NDD with finite-domain ZDD edge labels
+- `ndd-zdd`: retired finite-domain ZDD edge labels (legacy rows only)
 - `ndd-bcdd`: NDD with complemented-edge BDD edge labels
 
 ### N = 8

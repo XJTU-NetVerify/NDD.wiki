@@ -60,13 +60,16 @@ Values outside `careSet` are don't-cares. The recursive algorithm uses them to r
 - when both operands test the same field, their edge-label predicates/value sets are intersected and only care-covered regions are retained
 - if every care-covered region requires the same target, the field node is eliminated
 
-This is the NDD counterpart of BDD restrict-style simplification. It is implemented for every label backend: Boolean BDD and complemented BDD use Boolean edge predicates, while finite-domain ZDD uses field-universe-relative set intersection and difference.
+This is the NDD counterpart of BDD restrict-style simplification. It is implemented for every
+label backend: BDD and complemented BDD use Boolean edge predicates, while set-family ZDD uses
+field-universe-relative family intersection and difference.
 
 ## Restriction (Cofactor)
 
 `restrict` fixes a field to one value and existentially removes that field from the result. This is the field-level counterpart of BDD `restrict`/cofactor.
 
-For Boolean and complemented-BDD labels, use either an unsigned `long` for fields up to 63 bits or an MSB-first bit vector of exactly the field width:
+For every label backend, use either an unsigned `long` for fields up to 63 bits or an MSB-first bit
+vector of exactly the field width:
 
 ```java
 // Assume tcp was declared before generateFields().
@@ -78,8 +81,6 @@ int sameResult = NDD.restrict(policy, tcp,
 
 Bit index 0 is the most significant bit, matching `getVar(field, index)` and `encodePrefix`.
 
-For `FINITE_DOMAIN_ZDD`, `restrict(root, field, value)` accepts a domain-value index rather than a binary integer. The bit-vector overload is intentionally unavailable in that mode.
-
 ## Satisfying Assignments
 
 ```java
@@ -87,7 +88,7 @@ double numberOfPackets = NDD.satCount(policy);
 
 int[][] witness = NDD.anySat(policy);
 if (witness != null) {
-    // BOOLEAN_BDD / COMPLEMENTED_BDD: witness[field][bit] is 0 or 1.
+    // For every backend, witness[field][bit] is 0 or 1.
 }
 
 long visited = NDD.allSat(policy, assignment -> {
@@ -96,7 +97,8 @@ long visited = NDD.allSat(policy, assignment -> {
 });
 ```
 
-`anySat` returns `null` for FALSE. In Boolean and complemented-BDD modes, each `assignment[field]` contains the complete MSB-first bit vector for that field. In finite-domain ZDD mode it contains one selected domain-value index.
+`anySat` returns `null` for FALSE. For every backend, each `assignment[field]` contains the complete
+MSB-first bit vector for that field.
 
 `allSat` enumerates concrete, complete assignments and passes a defensive copy to the callback. It can be exponential in the number of free field values; use `anySat` for one witness or stop early by returning `false` from the callback. Its return value is the number of assignments delivered to the callback.
 
@@ -115,7 +117,9 @@ Universal quantification can be expressed using the usual dual: `not(exist(not(r
 
 ## Field Substitution and Replacement
 
-`substitute(root, sourceField, targetField)` returns the function formed by replacing every occurrence of `sourceField` with `targetField`. The two fields must have identical widths (or identical finite-domain sizes) and use the same label backend.
+`substitute(root, sourceField, targetField)` returns the function formed by replacing every
+occurrence of `sourceField` with `targetField`. The two fields must have identical widths and use
+the same label backend.
 
 ```java
 // Turns a predicate over src into the corresponding predicate over dst.
@@ -128,8 +132,7 @@ The implementation constructs equality between the fields, conjoins it with the 
 
 `apply`, `simplify`, `exist`, `anySat`, and `allSat` work across diagrams whose fields use any
 mixture of supported label modes. `substitute` supports fields using the same backend and rejects
-cross-backend replacement. `restrict` dispatches by the selected field: it accepts binary bit
-vectors for `BOOLEAN_BDD` and `COMPLEMENTED_BDD`, while `FINITE_DOMAIN_ZDD` uses a domain-value
-index.
+cross-backend replacement. `restrict`, `anySat`, `allSat`, and prefix encoding use the same binary
+bit-vector semantics for `BDD`, `COMPLEMENTED_BDD`, and `ZDD` fields.
 
 For basic setup and encoding helpers, return to [Usage](Usage.md). For sizing and field-layout guidance, see [Parameters](Parameters.md).

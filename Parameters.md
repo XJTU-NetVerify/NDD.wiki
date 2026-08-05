@@ -66,11 +66,14 @@ The low-level API currently exposes three label modes:
 
 | Mode | Meaning | Status |
 | --- | --- | --- |
-| `BOOLEAN_BDD` | Standard BDD labels | Default and maintained |
-| `COMPLEMENTED_BDD` | Complemented-edge BDD labels | Experimental |
-| `FINITE_DOMAIN_ZDD` | Finite-domain ZDD labels | Experimental |
+| `BDD` | Standard BDD labels | Default and maintained |
+| `COMPLEMENTED_BDD` | Primitive complemented-edge BDD labels with constant-time negation | Experimental |
+| `ZDD` | Set-family ZDD labels over Boolean bit vectors | Experimental |
 
-The NQueens example can be invoked with `--bcdd` or `--finite-domain-zdd` to exercise the non-default modes.
+The NQueens example can be invoked with `--bcdd` or `--zdd` to exercise the non-default modes.
+
+For every mode, `declareField(w)` declares a `w`-bit field with `2^w` logical assignments. The ZDD
+backend changes only the representation of a set of assignments, not the field's logical domain.
 
 The implementation creates the concrete BDD, BCDD, or ZDD engine through an internal factory and then routes common label operations through the same backend interface. Most NDD logic therefore does not need to know which concrete label engine is active.
 
