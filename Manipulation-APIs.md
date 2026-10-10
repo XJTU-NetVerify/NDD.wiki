@@ -133,6 +133,7 @@ The implementation constructs equality between the fields, conjoins it with the 
 `apply`, `simplify`, `exist`, `anySat`, and `allSat` work across diagrams whose fields use any
 mixture of supported label modes. `substitute` supports fields using the same backend and rejects
 cross-backend replacement. `restrict`, `anySat`, `allSat`, and prefix encoding use the same binary
-bit-vector semantics for `BDD`, `COMPLEMENTED_BDD`, and `ZDD` fields.
+bit-vector semantics for `BDD`, `COMPLEMENTED_BDD`, `ZDD`, and `BITSET` fields. BITSET fields are
+limited to widths of at most 7 bits.
 
 For basic setup and encoding helpers, return to [Usage](Usage.md). For sizing and field-layout guidance, see [Parameters](Parameters.md).

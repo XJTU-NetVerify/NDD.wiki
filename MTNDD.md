@@ -66,8 +66,9 @@ Edge labels are hidden behind `LabelDecisionDiagramBackend`. The current modes a
 | `BDD` | standard reduced ordered BDD | global Boolean universe handle |
 | `COMPLEMENTED_BDD` | primitive complemented-edge BDD | global Boolean universe handle |
 | `ZDD` | set family over true-bit variables | explicit universe per field |
+| `BITSET` | canonical two-word truth table | explicit universe; widths 1–7 only |
 
-All three modes describe the same width-`w` domain of `2^w` bit vectors. ZDD is not a one-of-`w`
+All four modes describe the same width-`w` domain of `2^w` bit vectors. ZDD is not a one-of-`w`
 finite domain: an assignment is encoded as the set of variables whose bits are one, and an edge
 predicate is a family of those sets.
 
@@ -77,7 +78,9 @@ intersection, difference, complement, counting, reference management, and GC are
 the backend of the current field. A raw label handle is meaningful only within its owning backend.
 
 This is particularly useful when domains have different predicate structure. For example, packet
-headers may use BDD labels while a link/failure field uses BDD, ZDD, or BCDD independently.
+headers may use BDD labels while a small state field uses BITSET independently. BITSET stores one
+membership bit per concrete value, making its set operations constant time at the cost of an
+exponentially growing truth table; the implementation therefore rejects widths above 7.
 
 ## Initialization and Field Interface
 
@@ -156,7 +159,7 @@ engine. Normal table growth may also trigger collection.
 | --- | --- |
 | `org/ants/jndd/diagram/NDD.java` | public API, recursive operations, field/backend ownership, safe points |
 | `org/ants/jndd/diagram/LabelDecisionDiagramBackend.java` | backend-neutral label contract |
-| `org/ants/jndd/diagram/LabelDecisionDiagramBackends.java` | BDD, BCDD, and set-family ZDD adapters |
+| `org/ants/jndd/diagram/LabelDecisionDiagramBackends.java` | BDD, BCDD, set-family ZDD, and BITSET adapters |
 | `org/ants/jndd/nodetable/NodeTable.java` | canonical MTNDD nodes, terminals, edge blocks, tracing GC |
 | `org/ants/jndd/bdd/ComplementedBDD.java` | primitive complemented-edge BDD label manager |
 | `org/ants/jndd/utils/Rational.java` | exact multi-terminal values |
@@ -167,5 +170,5 @@ engine. Normal table growth may also trigger collection.
 - Fields and their backend modes are fixed after `generateFields()`.
 - Backend-local label handles must not be moved to another field/backend.
 - `NDD` wrappers are lightweight views; callers must use explicit references for long-lived roots.
-- Backend choice is workload-dependent. BDD, BCDD, and ZDD have equivalent semantics but can differ
+- Backend choice is workload-dependent. BDD, BCDD, ZDD, and BITSET have equivalent semantics but can differ
   substantially in node count, GC pressure, time, and memory.

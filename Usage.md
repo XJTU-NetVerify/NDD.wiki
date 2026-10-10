@@ -51,6 +51,7 @@ which is `BDD` for the normal `initNDD(...)` overload:
 int src = NDD.declareField(32); // default BDD
 int dst = NDD.declareField(32, NDD.LabelMode.COMPLEMENTED_BDD);
 int protocol = NDD.declareField(8, NDD.LabelMode.ZDD);
+int flags = NDD.declareField(6, NDD.LabelMode.BITSET);
 NDD.generateFields();
 ```
 
@@ -79,6 +80,12 @@ The supported low-level label modes are:
 | `BDD` | Standard BDD labels | Default |
 | `COMPLEMENTED_BDD` | Complemented-edge BDD labels | Selected by `--bcdd` in the NQueens driver |
 | `ZDD` | Set-family ZDD labels over Boolean bit vectors | Selected by `--zdd` in the NQueens driver |
+| `BITSET` | Canonical two-word truth table | Constant-time set operations; field width must be 1–7 bits |
+
+BITSET explicitly stores the membership bit for every value in the largest BITSET field. It is a
+useful non-DD backend for small domains, but its storage requirement grows as `2^w`; field
+generation rejects BITSET widths above 7. As with the other modes, smaller BITSET fields share the
+right-aligned layout of the largest field and retain the same width-`w` logical semantics.
 
 Internally, each label mode used by at least one field is constructed once through a common
 label-backend factory. NDD operations call the same label API for ref/deref, Boolean or set
@@ -155,6 +162,18 @@ java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.nqueen.NDDSoluti
 ```
 
 The program emits one `NQUEENS_METRICS ...` line per board size, including runtime, created/alive node counts, and solution counts.
+
+### Product Configuration Quick Start
+
+This example models three finite-domain fields and compatibility constraints without network
+terminology. It also provides a direct semantic comparison between a DD label backend and BITSET:
+
+```bash
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.examples.ProductConfigurationExample
+java -cp target/ndd-1.0.1-jar-with-dependencies.jar application.examples.ProductConfigurationExample BITSET
+```
+
+The expected counts are 8 valid configurations and 3 valid blue configurations for both runs.
 
 ### Legacy NQueens Harness
 

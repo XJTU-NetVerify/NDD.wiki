@@ -55,7 +55,7 @@ Why:
 - it also keeps the field model explicit for packet-processing applications
 
 For mixed diagrams, fields are grouped by `LabelMode`. Each group computes its own maximum width
-and creates one shared right-aligned variable layout, so BDD, BCDD, and set-family ZDD fields do
+and creates one shared right-aligned variable layout, so BDD, BCDD, set-family ZDD, and BITSET fields do
 not allocate duplicate engines or lose reuse among fields of the same type.
 
 This is why the library expects users to commit to a field partition and its label modes early.
@@ -77,6 +77,7 @@ The low-level implementation supports multiple edge-label engines behind one int
 - standard BDD labels
 - complemented-edge BDD labels
 - set-family ZDD labels
+- canonical two-word BITSET truth tables for domains up to 128 values
 
 `declareField(width, mode)` selects a backend per field. The overload without a mode uses the
 initialization default. A small backend registry creates at most one engine for each active

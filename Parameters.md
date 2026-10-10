@@ -62,20 +62,21 @@ This repository's Batfish patch and JavaNDD examples both use the "declare all f
 
 ## Label Modes
 
-The low-level API currently exposes three label modes:
+The low-level API currently exposes four label modes:
 
 | Mode | Meaning | Status |
 | --- | --- | --- |
 | `BDD` | Standard BDD labels | Default and maintained |
 | `COMPLEMENTED_BDD` | Primitive complemented-edge BDD labels with constant-time negation | Experimental |
 | `ZDD` | Set-family ZDD labels over Boolean bit vectors | Experimental |
+| `BITSET` | Canonical two-word truth table for all field values | Experimental; widths 1–7 only |
 
 The NQueens example can be invoked with `--bcdd` or `--zdd` to exercise the non-default modes.
 
-For every mode, `declareField(w)` declares a `w`-bit field with `2^w` logical assignments. The ZDD
-backend changes only the representation of a set of assignments, not the field's logical domain.
+For every mode, `declareField(w)` declares a `w`-bit field with `2^w` logical assignments. ZDD and
+BITSET change only the representation of a set of assignments, not the field's logical domain.
 
-The implementation creates the concrete BDD, BCDD, or ZDD engine through an internal factory and then routes common label operations through the same backend interface. Most NDD logic therefore does not need to know which concrete label engine is active.
+The implementation creates the concrete BDD, BCDD, ZDD, or BITSET engine through an internal factory and then routes common label operations through the same backend interface. Most NDD logic therefore does not need to know which concrete label engine is active. BITSET ignores table/cache capacity settings because its labels are interned truth tables retained for the engine lifetime.
 
 ## Example Sizing From This Repository
 
